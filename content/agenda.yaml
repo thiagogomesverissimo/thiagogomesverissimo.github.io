@@ -1,0 +1,51 @@
+# Agenda semanal (página oculta em /agenda/ — sem link e com noindex)
+# Slots fixos: 9h-10h, 10h-11h, 11h-12h | almoço | 14h-15h, 15h-16h | Home 1, Home 2
+# Atividades aceitam links em Markdown: [texto](url). Slot vazio ("") aparece como livre.
+# Para vários itens num mesmo slot, use uma lista (- "item 1" / - "item 2").
+
+- dia: Segunda-feira
+  9h-10h: "Livro Moodle"
+  10h-11h: "[MIT 18.06 LA](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/video_galleries/video-lectures/)"
+  11h-12h: "Math CS: [2024](https://ocw.mit.edu/courses/6-1200j-mathematics-for-computer-science-spring-2024/), [2010](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/)"
+  14h-15h: "Pós"
+  15h-16h: "Pós"
+  Home 1: "Discrete Math - Kenneth"
+  Home 2: "Introduction CS - Guttag"
+
+- dia: Terça-feira
+  9h-10h:
+    - "[Coursera Ielts](https://www.coursera.org/specializations/ielts-preparation)"
+    - "Livro Ielts"
+  10h-11h: "Preply"
+  11h-12h: "Grupo Moodle"
+  14h-15h: "Pós"
+  15h-16h: "Pós"
+  Home 1: "Theory of CS - Sipser"
+  Home 2: "Quantum CS - Wong"
+
+- dia: Quarta-feira
+  9h-10h: "Planejamento TI"
+  10h-11h: "Planejamento TI"
+  11h-12h: "Planejamento TI"
+  14h-15h: "Pós"
+  15h-16h: "Pós"
+  Home 1: "Statistics - Prem Mann"
+  Home 2: "Probabilidade - Dimitri"
+
+- dia: Quinta-feira
+  9h-10h: "[18.404J - Automata](https://ocw.mit.edu/courses/18-404j-theory-of-computation-fall-2020/)"
+  10h-11h: "[statistics with python](https://www.coursera.org/specializations/statistics-with-python)"
+  11h-12h: "[6.041 - Probabilidade](https://ocw.mit.edu/courses/6-041-probabilistic-systems-analysis-and-applied-probability-fall-2010/)"
+  14h-15h: "Pós"
+  15h-16h: "Pós"
+  Home 1: "Cálculo - Simon"
+  Home 2: "Algorithms - Cormen"
+
+- dia: Sexta-feira
+  9h-10h: "[Cálculo 1](https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/) ([Recitation 1](https://www.youtube.com/playlist?list=PL21BCE50ABFF029F1))"
+  10h-11h: "Algorithms: [2011](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011), [2020](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020)"
+  11h-12h: "MIT Computer Science: [2022](https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/), [2016-1](https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016), [2016-2](https://ocw.mit.edu/courses/6-0002-introduction-to-computational-thinking-and-data-science-fall-2016), [2011](https://www.youtube.com/playlist?list=PLB2BE3D6CA77BB8F7), [2008](https://www.youtube.com/playlist?list=PL4C4720A6F225E074)"
+  14h-15h: "IME"
+  15h-16h: "IME"
+  Home 1: "Algebra Linear - Gilbert"
+  Home 2: "Math for CS - Lehman"

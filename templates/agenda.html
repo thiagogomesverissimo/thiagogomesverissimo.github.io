@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Agenda · {{ profile.nome }}{% endblock %}
+
+{% block head %}
+<meta name="robots" content="noindex, nofollow, noarchive">
+<style>
+    .agenda-head { padding: 48px 0 24px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+    .agenda-head h1 { margin: 0; font-size: 1.8rem; letter-spacing: -.02em; }
+    .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-left: auto; font-size: .8rem; color: var(--text-2); }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+    .week { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 64px; }
+    .day { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column; }
+    .day.today { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .day h2 { margin: 0; padding: 14px 16px 12px; font-size: .95rem; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .day .tag { font-size: .7rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+    .day .today-tag { display: none; }
+    .day.today .today-tag { display: inline; }
+
+    .slot { padding: 9px 16px; border-top: 1px solid var(--border); border-left: 3px solid transparent; }
+    .slot time { display: block; font-family: var(--mono); font-size: .72rem; color: var(--text-3); }
+    .slot b { font-size: .9rem; font-weight: 500; }
+    .slot b a { color: var(--accent); }
+    .slot b a:hover { text-decoration: underline; }
+    .slot b ul { margin: 0; padding-left: 1.1em; }
+    .slot.vazio b { color: var(--text-3); font-weight: 400; font-style: italic; }
+    .slot-tag { font-family: var(--font); font-weight: 600; white-space: nowrap; }
+    .slot.manha { border-left-color: #eab308; background: color-mix(in srgb, #eab308 8%, transparent); }
+    .slot.tarde { border-left-color: var(--border); }
+    .slot.casa { border-left-color: #22c55e; background: color-mix(in srgb, #22c55e 9%, transparent); }
+    .lunch { padding: 7px 16px; border-top: 1px solid var(--border); text-align: center; font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--pdf); }
+    .lunch::before, .lunch::after { content: "—"; margin: 0 8px; opacity: .5; }
+
+    .agenda-extra { margin-bottom: 80px; }
+    .agenda-extra h2 { margin-top: 48px; }
+    .agenda-extra table { font-size: .85rem; }
+    .agenda-extra td, .agenda-extra th { vertical-align: top; min-width: 140px; }
+    .agenda-extra tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--surface-2) 50%, transparent); }
+    .agenda-extra ul { columns: 2 340px; column-gap: 32px; }
+    .agenda-extra li { break-inside: avoid; margin-bottom: 4px; }
+    /* Alinha os horários entre os dias: cabeçalho + 3 manhã + almoço + 2 tarde + 2 casa = 9 linhas */
+    @supports (grid-template-rows: subgrid) {
+        .week { grid-template-rows: repeat(9, auto); }
+        .day { display: grid; grid-row: span 9; grid-template-rows: subgrid; gap: 0; }
+    }
+    @media (max-width: 960px) {
+        .week { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); grid-template-rows: none; }
+        .day { display: flex; grid-row: auto; }
+    }
+</style>
+{% endblock %}
+
+{% macro render_slot(d, slot, kind) %}
+        {% set atividade = d[slot] %}
+        <div class="slot {{ kind }}{{ ' vazio' if not atividade }}"><time>{{ slot }}</time><b>{% if not atividade %}livre{% elif atividade is string %}{{ atividade | md_inline | safe }}{% else %}<ul>{% for a in atividade %}<li>{{ a | md_inline | safe }}</li>{% endfor %}</ul>{% endif %}</b></div>
+{% endmacro %}
+
+{% block content %}
+<div class="agenda-head">
+    <h1>Agenda semanal</h1>
+    <div class="legend">
+        <span><i style="background:#eab308"></i>Manhã</span>
+        <span><i style="background:var(--border)"></i>Tarde</span>
+        <span><i style="background:#22c55e"></i>Casa</span>
+    </div>
+</div>
+
+<div class="week">
+    {% for d in agenda %}
+    <section class="day" data-weekday="{{ loop.index }}">
+        <h2>
+            {{ d.dia }}
+            {% if d.nota %}<span class="tag">{{ d.nota }}</span>{% endif %}
+            <span class="tag today-tag">Hoje</span>
+        </h2>
+        {% for slot in ['9h-10h', '10h-11h', '11h-12h'] %}{{ render_slot(d, slot, 'manha') }}{% endfor %}
+        <div class="lunch">Lunch</div>
+        {% for slot in ['14h-15h', '15h-16h'] %}{{ render_slot(d, slot, 'tarde') }}{% endfor %}
+        {% for slot in ['Home 1', 'Home 2'] %}{{ render_slot(d, slot, 'casa') }}{% endfor %}
+    </section>
+    {% endfor %}
+</div>
+
+{% if agenda_extra %}
+<div class="prose agenda-extra">
+    {{ agenda_extra | safe }}
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (function () {
+        var el = document.querySelector('.day[data-weekday="' + new Date().getDay() + '"]');
+        if (el) el.classList.add('today');
+    })();
+</script>
+{% endblock %}

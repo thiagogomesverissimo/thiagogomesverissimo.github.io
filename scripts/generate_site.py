@@ -387,6 +387,39 @@ def data_br(value):
     m = re.match(r"^(\d{4})-(\d{2})-(\d{2})", str(value or ""))
     return f"{m.group(3)}/{m.group(2)}/{m.group(1)}" if m else value
 
+def process_agenda(env, profile, categories):
+    """Gera a página oculta docs/agenda/index.html a partir de content/agenda.yaml (sem links, noindex)."""
+    agenda_file = os.path.join(CONTENT_DIR, "agenda.yaml")
+    if not os.path.exists(agenda_file):
+        return
+    with open(agenda_file, "r", encoding="utf-8") as f:
+        agenda = yaml.safe_load(f) or []
+
+    # Conteúdo extra opcional em Markdown (tabelas de treino, estudos, listas...)
+    agenda_md_file = os.path.join(CONTENT_DIR, "agenda.md")
+    agenda_extra = ""
+    if os.path.exists(agenda_md_file):
+        with open(agenda_md_file, "r", encoding="utf-8") as f:
+            agenda_extra = markdown.markdown(f.read(), extensions=['extra', 'tables', 'sane_lists'])
+
+    out_dir = os.path.join(OUTPUT_DIR, "agenda")
+    os.makedirs(out_dir, exist_ok=True)
+    html_out = env.get_template("agenda.html").render(
+        profile=profile,
+        categories=categories,
+        agenda=agenda,
+        agenda_extra=agenda_extra,
+        active="agenda",
+        relative_root="../"
+    )
+    with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as f:
+        f.write(html_out)
+
+def md_inline(value):
+    """Renderiza Markdown de uma linha (ex.: links) sem o <p> envolvente."""
+    html = markdown.markdown(str(value or ""))
+    return re.sub(r"^<p>(.*)</p>$", r"\1", html, flags=re.S)
+
 def build_site():
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     copy_static_assets()
@@ -394,6 +427,7 @@ def build_site():
 
     env = Environment(loader=FileSystemLoader(TEMPLATES_DIR))
     env.filters["data_br"] = data_br
+    env.filters["md_inline"] = md_inline
 
     processed_categories = []
 
@@ -457,6 +491,7 @@ def build_site():
         cat["csv_url"] = export_csv(cat)
 
     process_standalone_pages(env, profile, processed_categories)
+    process_agenda(env, profile, processed_categories)
     for cat in processed_categories:
         if cat["id"] == "posts":
             process_individual_posts(env, profile, cat["entries"], processed_categories)
