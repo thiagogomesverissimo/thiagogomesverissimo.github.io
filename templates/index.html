@@ -36,7 +36,7 @@
     <div class="posts">
         {% for item in cat.entries[:6] %}
         <a class="post" href="{{ item.url }}">
-            {% if item.date %}<time>{{ item.date }}</time>{% endif %}
+            {% if item.date %}<time>{{ item.date | data_br }}</time>{% endif %}
             <h3>{{ item.title }}</h3>
             <span class="more">Ler →</span>
         </a>

@@ -119,10 +119,10 @@ def save_items(filepath, items):
         writer.writeheader()
         for item in items:
             writer.writerow({
-                "id": str(item.get("id", "")).strip(),
-                "year": str(item.get("year", "")).strip(),
-                "title": str(item.get("title", "")).strip(),
-                "url": str(item.get("url", "")).strip(),
+                "id": str(item.get("id") or "").strip(),
+                "year": str(item.get("year") or "").strip(),
+                "title": str(item.get("title") or "").strip(),
+                "url": str(item.get("url") or "").strip(),
             })
 
 

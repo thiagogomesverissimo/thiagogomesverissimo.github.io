@@ -222,11 +222,32 @@ img { max-width: 100%; }
   background: var(--surface-2);
   color: var(--text-2);
 }
-.filter {
+.head-tools {
   margin-left: auto;
-  position: relative;
-  width: min(260px, 100%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(360px, 100%);
 }
+.filter {
+  position: relative;
+  flex: 1;
+}
+.btn-csv {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: .85rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color .15s, border-color .15s;
+}
+.btn-csv:hover { color: var(--accent); border-color: var(--accent); }
 .filter i {
   position: absolute;
   left: 12px;
@@ -430,7 +451,7 @@ a.item-title:hover { color: var(--accent); }
   .avatar { margin: 0 auto; width: 112px; height: 112px; }
   .hero p { margin-inline: auto; }
   .chips { justify-content: center; }
-  .filter { margin-left: 0; width: 100%; }
+  .head-tools { margin-left: 0; width: 100%; }
   .year-group { grid-template-columns: 1fr; }
   .year { padding: 14px 16px 0; }
   .items { border-left: 0; }
@@ -442,3 +463,5 @@ a.item-title:hover { color: var(--accent); }
   html { scroll-behavior: auto; }
   * { transition: none !important; }
 }
+
+.item-date { font-family: var(--mono); font-size: .75rem; color: var(--text-3); flex-shrink: 0; padding-top: 3px; }

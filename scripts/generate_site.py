@@ -13,6 +13,8 @@ OUTPUT_DIR = "docs"
 CONTENT_DIR = "content"
 ASSETS_DIR = "assets"
 TEMPLATES_DIR = "templates"
+SITE_URL = "https://thiagogomesverissimo.github.io/"
+EXPORTS_DIR = "exports"
 
 CATEGORIES = [
     {"id": "posts", "titulo": "Posts", "folder": "posts"},
@@ -137,6 +139,8 @@ def load_courses():
             year = row.get("year", "").strip()
             title_text = row.get("title", "").strip()
             url = (row.get("url") or "").strip()
+            if url.lower() == "none":
+                url = ""
 
             pdf_files = get_pdf_files(course_id, assets_courses_dir)
             has_pdf = len(pdf_files) > 0
@@ -180,6 +184,8 @@ def load_documents():
             year = row.get("year", "").strip()
             title_text = row.get("title", "").strip()
             url = (row.get("url") or "").strip()
+            if url.lower() == "none":
+                url = ""
 
             pdf_files = get_pdf_files(document_id, assets_documents_dir)
             has_pdf = len(pdf_files) > 0
@@ -218,6 +224,8 @@ def load_publications():
             year = row.get("year", "").strip()
             title_text = row.get("title", "").strip()
             url = (row.get("url") or "").strip()
+            if url.lower() == "none":
+                url = ""
 
             pdf_files = get_pdf_files(publication_id, assets_publications_dir)
             has_pdf = len(pdf_files) > 0
@@ -256,6 +264,8 @@ def load_talks():
             year = row.get("year", "").strip()
             title_text = row.get("title", "").strip()
             url = (row.get("url") or "").strip()
+            if url.lower() == "none":
+                url = ""
 
             pdf_files = get_pdf_files(talk_id, assets_talks_dir)
             has_pdf = len(pdf_files) > 0
@@ -334,12 +344,56 @@ def count_items(cat):
             return sum(len(group[item_key]) for group in value)
     return len(cat.get("entries", []))
 
+def export_csv(cat):
+    """Gera docs/exports/{id}.csv com os itens da categoria e URLs absolutas dos PDFs."""
+    out_dir = os.path.join(OUTPUT_DIR, EXPORTS_DIR)
+    os.makedirs(out_dir, exist_ok=True)
+
+    grouped_key = next((k for k in cat if k.endswith("_grouped")), None)
+    if grouped_key:
+        item_key = grouped_key[:-len("_grouped")]
+        rows = []
+        for group in cat[grouped_key]:
+            for item in group[item_key]:
+                pdfs = [SITE_URL + pdf["url"] for pdf in item["pdfs"]]
+                rows.append({
+                    "id": item["id"],
+                    "year": group["year"],
+                    "title": item["title"],
+                    "url": item["url"],
+                    "pdf_count": len(pdfs),
+                    "pdf_urls": " | ".join(pdfs),
+                })
+        fieldnames = ["id", "year", "title", "url", "pdf_count", "pdf_urls"]
+    else:
+        rows = [{
+            "date": item["date"],
+            "year": item["date"][:4],
+            "title": item["title"],
+            "url": SITE_URL + item["url"],
+        } for item in cat.get("entries", [])]
+        fieldnames = ["date", "year", "title", "url"]
+
+    filename = f"{cat['id']}.csv"
+    # utf-8-sig para abrir corretamente acentos no Excel
+    with open(os.path.join(out_dir, filename), "w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(rows)
+    return f"{EXPORTS_DIR}/{filename}"
+
+def data_br(value):
+    """Converte datas YYYY-MM-DD para dd/mm/yyyy (outros formatos ficam como estão)."""
+    m = re.match(r"^(\d{4})-(\d{2})-(\d{2})", str(value or ""))
+    return f"{m.group(3)}/{m.group(2)}/{m.group(1)}" if m else value
+
 def build_site():
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     copy_static_assets()
     profile = load_profile()
 
     env = Environment(loader=FileSystemLoader(TEMPLATES_DIR))
+    env.filters["data_br"] = data_br
 
     processed_categories = []
 
@@ -389,6 +443,7 @@ def build_site():
                 full_path = os.path.join(folder_path, file)
                 item_data = parse_markdown_file(full_path)
                 item_data["url"] = f"{cat['folder']}/{item_data['slug']}.html"
+                item_data["year"] = item_data["date"][:4]
                 items.append(item_data)
 
         processed_categories.append({
@@ -399,6 +454,7 @@ def build_site():
 
     for cat in processed_categories:
         cat["count"] = count_items(cat)
+        cat["csv_url"] = export_csv(cat)
 
     process_standalone_pages(env, profile, processed_categories)
     for cat in processed_categories:

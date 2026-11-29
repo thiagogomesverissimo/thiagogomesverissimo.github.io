@@ -11,7 +11,7 @@
     <a class="back" href="{{ relative_root }}posts.html" style="margin: 0 0 28px;">
         <i class="fas fa-arrow-left"></i> Todos os posts
     </a>
-    {% if page.date %}<div class="article-meta">{{ page.date }}</div>{% endif %}
+    {% if page.date %}<div class="article-meta">{{ page.date | data_br }}</div>{% endif %}
     <h1 class="title">{{ page.title }}</h1>
     <div class="author">
         {% if profile.foto %}<img src="{{ relative_root }}{{ profile.foto }}" alt="{{ profile.nome }}">{% endif %}
