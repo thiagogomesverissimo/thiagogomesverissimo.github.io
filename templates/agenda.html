@@ -5,33 +5,52 @@
 {% block head %}
 <meta name="robots" content="noindex, nofollow, noarchive">
 <style>
+    .site-header { background: var(--bg); }
     .agenda-head { padding: 48px 0 24px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
     .agenda-head h1 { margin: 0; font-size: 1.8rem; letter-spacing: -.02em; }
     .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-left: auto; font-size: .8rem; color: var(--text-2); }
     .legend span { display: inline-flex; align-items: center; gap: 6px; }
     .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
 
-    .week { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 64px; }
-    .day { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column; }
+    /* Um dia abaixo do outro; colunas: 3 manhã | almoço | 2 tarde | 2 casa */
+    .week { display: flex; flex-direction: column; gap: 14px; margin-bottom: 64px; }
+    .day {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) 34px repeat(4, minmax(0, 1fr));
+        border: 1px solid var(--border); border-radius: var(--radius);
+        background: var(--surface); box-shadow: var(--shadow); overflow: hidden;
+    }
     .day.today { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-    .day h2 { margin: 0; padding: 14px 16px 12px; font-size: .95rem; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .day h2 { grid-column: 1 / -1; margin: 0; padding: 12px 16px; font-size: .95rem; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--border); }
     .day .tag { font-size: .7rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
     .day .today-tag { display: none; }
     .day.today .today-tag { display: inline; }
 
-    .slot { padding: 9px 16px; border-top: 1px solid var(--border); border-left: 3px solid transparent; }
-    .slot time { display: block; font-family: var(--mono); font-size: .72rem; color: var(--text-3); }
-    .slot b { font-size: .9rem; font-weight: 500; }
+    .slot { padding: 10px 14px; border-left: 1px solid var(--border); border-top: 3px solid transparent; min-width: 0; overflow-wrap: anywhere; }
+    .slot:nth-of-type(1) { border-left: 0; }
+    .slot time { display: block; font-family: var(--mono); font-size: .72rem; color: var(--text-3); margin-bottom: 2px; }
+    .slot b { font-size: .88rem; font-weight: 500; line-height: 1.45; display: block; }
     .slot b a { color: var(--accent); }
     .slot b a:hover { text-decoration: underline; }
     .slot b ul { margin: 0; padding-left: 1.1em; }
     .slot.vazio b { color: var(--text-3); font-weight: 400; font-style: italic; }
-    .slot-tag { font-family: var(--font); font-weight: 600; white-space: nowrap; }
-    .slot.manha { border-left-color: #eab308; background: color-mix(in srgb, #eab308 8%, transparent); }
-    .slot.tarde { border-left-color: var(--border); }
-    .slot.casa { border-left-color: #22c55e; background: color-mix(in srgb, #22c55e 9%, transparent); }
-    .lunch { padding: 7px 16px; border-top: 1px solid var(--border); text-align: center; font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--pdf); }
-    .lunch::before, .lunch::after { content: "—"; margin: 0 8px; opacity: .5; }
+    .slot.manha { border-top-color: #eab308; background: color-mix(in srgb, #eab308 8%, transparent); }
+    .slot.tarde { border-top-color: var(--border); }
+    .slot.casa { border-top-color: #22c55e; background: color-mix(in srgb, #22c55e 9%, transparent); }
+    .lunch {
+        display: flex; align-items: center; justify-content: center;
+        border-left: 1px solid var(--border);
+        writing-mode: vertical-rl; transform: rotate(180deg);
+        font-size: .65rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--pdf);
+    }
+
+    @media (max-width: 760px) {
+        .day { grid-template-columns: 1fr; }
+        .slot { border-left: 0; border-top: 1px solid var(--border); border-left: 3px solid transparent; }
+        .slot.manha { border-left-color: #eab308; }
+        .slot.casa { border-left-color: #22c55e; }
+        .lunch { writing-mode: horizontal-tb; transform: none; padding: 6px; border-left: 0; border-top: 1px solid var(--border); }
+    }
 
     .agenda-extra { margin-bottom: 80px; }
     .agenda-extra h2 { margin-top: 48px; }
@@ -40,15 +59,6 @@
     .agenda-extra tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--surface-2) 50%, transparent); }
     .agenda-extra ul { columns: 2 340px; column-gap: 32px; }
     .agenda-extra li { break-inside: avoid; margin-bottom: 4px; }
-    /* Alinha os horários entre os dias: cabeçalho + 3 manhã + almoço + 2 tarde + 2 casa = 9 linhas */
-    @supports (grid-template-rows: subgrid) {
-        .week { grid-template-rows: repeat(9, auto); }
-        .day { display: grid; grid-row: span 9; grid-template-rows: subgrid; gap: 0; }
-    }
-    @media (max-width: 960px) {
-        .week { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); grid-template-rows: none; }
-        .day { display: flex; grid-row: auto; }
-    }
 </style>
 {% endblock %}
 
@@ -69,7 +79,7 @@
 
 <div class="week">
     {% for d in agenda %}
-    <section class="day" data-weekday="{{ loop.index }}">
+    <section class="day" data-weekday="{{ loop.index % 7 }}" id="dia-{{ loop.index % 7 }}">
         <h2>
             {{ d.dia }}
             {% if d.nota %}<span class="tag">{{ d.nota }}</span>{% endif %}
@@ -93,8 +103,16 @@
 {% block scripts %}
 <script>
     (function () {
+        // Destaca o dia de hoje e rola até ele ao abrir a página
         var el = document.querySelector('.day[data-weekday="' + new Date().getDay() + '"]');
-        if (el) el.classList.add('today');
+        if (!el) return;
+        el.classList.add('today');
+        if (!location.hash) {
+            // posiciona o dia logo abaixo do menu fixo (sem mostrar o dia anterior)
+            var header = document.querySelector('.site-header');
+            var offset = (header ? header.offsetHeight : 0) + 10;
+            window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - offset, behavior: 'instant' });
+        }
     })();
 </script>
 {% endblock %}
