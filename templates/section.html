@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}{{ cat.titulo }} · {{ profile.nome }}{% endblock %}
+
+{% macro item_row(entry) %}
+<li class="item" data-item>
+    {% if entry.url %}
+    <a class="item-title" href="{{ entry.url }}" target="_blank" rel="noopener">{{ entry.title }}</a>
+    {% else %}
+    <span class="item-title">{{ entry.title }}</span>
+    {% endif %}
+    {% if entry.pdfs or entry.url %}
+    <span class="actions">
+        {% for pdf in entry.pdfs %}
+        <a class="btn-pill btn-pdf" href="{{ pdf.url }}" target="_blank" title="Abrir PDF {{ pdf.label }}">
+            <i class="fas fa-file-pdf"></i> PDF{% if pdf.label %} {{ pdf.label }}{% endif %}
+        </a>
+        {% endfor %}
+        {% if entry.url %}
+        <a class="btn-pill btn-link" href="{{ entry.url }}" target="_blank" rel="noopener" title="Abrir link externo">
+            <i class="fas fa-arrow-up-right-from-square"></i> Link
+        </a>
+        {% endif %}
+    </span>
+    {% endif %}
+</li>
+{% endmacro %}
+
+{% macro grouped(groups, key, empty_msg) %}
+<div class="card">
+    {% for group in groups %}
+    <div class="year-group">
+        <div class="year"><span>{{ group.year }}</span></div>
+        <ul class="items">
+            {% for entry in group[key] %}{{ item_row(entry) }}{% endfor %}
+        </ul>
+    </div>
+    {% else %}
+    <p class="empty">{{ empty_msg }}</p>
+    {% endfor %}
+    <p class="empty no-results">Nenhum resultado encontrado.</p>
+</div>
+{% endmacro %}
+
+{% block content %}
+<section class="section" id="{{ cat.id }}" style="padding-top: 48px;">
+    <div class="section-head">
+        <h2>{{ cat.titulo }}</h2>
+        <span class="count">{{ cat.count }}</span>
+        <label class="filter">
+            <i class="fas fa-search"></i>
+            <input type="search" placeholder="Filtrar..." data-filter="{{ cat.id }}" aria-label="Filtrar {{ cat.titulo }}">
+        </label>
+    </div>
+
+    {% if cat.id == 'courses-taken' %}
+        {{ grouped(cat.courses_grouped, 'courses', 'Nenhum curso registrado.') }}
+    {% elif cat.id == 'publications' %}
+        {{ grouped(cat.publications_grouped, 'publications', 'Nenhuma publicação registrada.') }}
+    {% elif cat.id == 'talks' %}
+        {{ grouped(cat.talks_grouped, 'talks', 'Nenhuma talk registrada.') }}
+    {% elif cat.id == 'documents' %}
+        {{ grouped(cat.documents_grouped, 'documents', 'Nenhum documento registrado.') }}
+    {% elif cat.id == 'posts' %}
+        <div class="posts">
+            {% for item in cat.entries %}
+            <a class="post" href="{{ item.url }}" data-item>
+                {% if item.date %}<time>{{ item.date }}</time>{% endif %}
+                <h3>{{ item.title }}</h3>
+                <span class="more">Ler →</span>
+            </a>
+            {% endfor %}
+        </div>
+        <p class="empty no-results">Nenhum resultado encontrado.</p>
+    {% else %}
+        {% for item in cat.entries %}
+        <article class="card" style="padding: 20px; margin-bottom: 12px;" data-item>
+            {% if item.date %}<div class="article-meta">{{ item.date }}</div>{% endif %}
+            <h3 style="margin: 0 0 8px;">{{ item.title }}</h3>
+            <div class="prose">{{ item.content | safe }}</div>
+        </article>
+        {% endfor %}
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ profile.nome }}{% endblock %}</title>
+    <meta name="description" content="{{ profile.bio }}">
+    <script>
+        try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    {% block head %}{% endblock %}
+    <link href="{{ relative_root }}assets/css/site.css" rel="stylesheet">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container">
+            <a class="brand" href="{{ relative_root }}index.html">{{ profile.nome }}</a>
+            <nav class="nav">
+                <a href="{{ relative_root }}index.html" class="{{ 'active' if active == 'home' }}">Home</a>
+                {% for cat in categories %}
+                <a href="{{ relative_root }}{{ cat.id }}.html" class="{{ 'active' if active == cat.id }}">{{ cat.titulo }}</a>
+                {% endfor %}
+            </nav>
+            <button class="icon-btn theme-toggle" type="button" aria-label="Alternar tema">
+                <i class="fas fa-moon"></i><i class="fas fa-sun"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <span>© {{ profile.nome }}</span>
+            <a href="#">Voltar ao topo ↑</a>
+        </div>
+    </footer>
+
+    <script src="{{ relative_root }}assets/js/site.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

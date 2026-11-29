@@ -280,7 +280,7 @@ def copy_static_assets():
     if os.path.exists(ASSETS_DIR):
         shutil.copytree(ASSETS_DIR, destino)
 
-def process_standalone_pages(env, profile):
+def process_standalone_pages(env, profile, categories):
     pages_dir = os.path.join(CONTENT_DIR, "pages")
     output_pages_dir = os.path.join(OUTPUT_DIR, "pages")
 
@@ -299,13 +299,15 @@ def process_standalone_pages(env, profile):
         html_out = template.render(
             profile=profile,
             page=item_data,
+            categories=categories,
+            active="posts",
             relative_root="../"
         )
 
         with open(output_file, "w", encoding="utf-8") as f:
             f.write(html_out)
 
-def process_individual_posts(env, profile, posts):
+def process_individual_posts(env, profile, posts, categories):
     output_posts_dir = os.path.join(OUTPUT_DIR, "posts")
     os.makedirs(output_posts_dir, exist_ok=True)
     template = env.get_template("page.html")
@@ -316,11 +318,21 @@ def process_individual_posts(env, profile, posts):
         html_out = template.render(
             profile=profile,
             page=item_data,
+            categories=categories,
+            active="posts",
             relative_root="../"
         )
 
         with open(output_file, "w", encoding="utf-8") as f:
             f.write(html_out)
+
+def count_items(cat):
+    """Conta os itens de uma categoria (agrupada por ano ou lista simples)."""
+    for key, value in cat.items():
+        if key.endswith("_grouped"):
+            item_key = key[:-len("_grouped")]
+            return sum(len(group[item_key]) for group in value)
+    return len(cat.get("entries", []))
 
 def build_site():
     os.makedirs(OUTPUT_DIR, exist_ok=True)
@@ -328,8 +340,6 @@ def build_site():
     profile = load_profile()
 
     env = Environment(loader=FileSystemLoader(TEMPLATES_DIR))
-
-    process_standalone_pages(env, profile)
 
     processed_categories = []
 
@@ -381,20 +391,40 @@ def build_site():
                 item_data["url"] = f"{cat['folder']}/{item_data['slug']}.html"
                 items.append(item_data)
 
-        if cat["id"] == "posts":
-            process_individual_posts(env, profile, items)
-
         processed_categories.append({
             "id": cat["id"],
             "titulo": cat["titulo"],
             "entries": items
         })
 
-    template = env.get_template("index.html")
+    for cat in processed_categories:
+        cat["count"] = count_items(cat)
 
+    process_standalone_pages(env, profile, processed_categories)
+    for cat in processed_categories:
+        if cat["id"] == "posts":
+            process_individual_posts(env, profile, cat["entries"], processed_categories)
+
+    # Uma página por categoria
+    section_template = env.get_template("section.html")
+    for cat in processed_categories:
+        html_section = section_template.render(
+            profile=profile,
+            categories=processed_categories,
+            cat=cat,
+            active=cat["id"],
+            relative_root=""
+        )
+        with open(os.path.join(OUTPUT_DIR, f"{cat['id']}.html"), "w", encoding="utf-8") as f:
+            f.write(html_section)
+
+    # Página inicial
+    template = env.get_template("index.html")
     html_final = template.render(
         profile=profile,
-        categories=processed_categories
+        categories=processed_categories,
+        active="home",
+        relative_root=""
     )
 
     output_path = os.path.join(OUTPUT_DIR, "index.html")
