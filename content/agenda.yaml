@@ -1,6 +1,7 @@
 # Agenda semanal (página oculta em /agenda/ — sem link e com noindex)
 # Slots fixos: 9h-10h, 10h-11h, 11h-12h | almoço | 14h-15h, 15h-16h | Home 1, Home 2
 # Atividades aceitam links em Markdown: [texto](url). Slot vazio ("") aparece como livre.
+# Slot ausente (linha removida) não aparece na página.
 # Para vários itens num mesmo slot, use uma lista (- "item 1" / - "item 2").
 
 - dia: Segunda-feira
@@ -51,19 +52,11 @@
   Home 2: "Math for CS - Lehman"
 
 - dia: Sábado
-  9h-10h: "Caligrafia"
-  10h-11h: "Caligrafia"
-  11h-12h: "Caligrafia"
-  14h-15h: "Ensino Médio"
-  15h-16h: "Ensino Médio"
-  Home 1: ""
-  Home 2: ""
+  9h-10h: "Física"
+  10h-11h: "Matemática"
+  11h-12h: "História"
 
 - dia: Domingo
-  9h-10h: "Caligrafia"
-  10h-11h: "Caligrafia"
-  11h-12h: "Caligrafia"
-  14h-15h: "Ensino Médio"
-  15h-16h: "Ensino Médio"
-  Home 1: ""
-  Home 2: ""
+  9h-10h: "Biologia"
+  10h-11h: "Química"
+  11h-12h: "História do Brasil"

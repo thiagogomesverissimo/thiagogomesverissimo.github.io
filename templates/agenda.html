@@ -13,43 +13,63 @@
     .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
 
     /* Um dia abaixo do outro; colunas: 3 manhã | almoço | 2 tarde | 2 casa */
-    .week { display: flex; flex-direction: column; gap: 14px; margin-bottom: 64px; }
+    /* Um dia abaixo do outro; colunas: bloco do dia | 3 manhã | almoço | 2 tarde | 2 casa */
+    .week { display: flex; flex-direction: column; gap: 22px; margin-bottom: 64px; }
     .day {
+        --day: #6366f1;
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr)) 34px repeat(4, minmax(0, 1fr));
-        border: 1px solid var(--border); border-radius: var(--radius);
-        background: var(--surface); box-shadow: var(--shadow); overflow: hidden;
+        grid-template-columns: 108px repeat(3, minmax(0, 1fr)) 28px repeat(4, minmax(0, 1fr));
+        gap: 6px; padding: 6px;
+        border: 2px solid var(--day); border-radius: calc(var(--radius) + 4px);
+        background: color-mix(in srgb, var(--day) 14%, var(--bg));
+        box-shadow: var(--shadow);
     }
-    .day.today { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-    .day h2 { grid-column: 1 / -1; margin: 0; padding: 12px 16px; font-size: .95rem; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--border); }
-    .day .tag { font-size: .7rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
-    .day .today-tag { display: none; }
-    .day.today .today-tag { display: inline; }
+    .day:nth-child(1) { --day: #4f46e5; }  /* segunda */
+    .day:nth-child(2) { --day: #0284c7; }  /* terça */
+    .day:nth-child(3) { --day: #0d9488; }  /* quarta */
+    .day:nth-child(4) { --day: #7c3aed; }  /* quinta */
+    .day:nth-child(5) { --day: #db2777; }  /* sexta */
+    .day:nth-child(6) { --day: #ea580c; }  /* sábado */
+    .day:nth-child(7) { --day: #b45309; }  /* domingo */
+    .day.today { box-shadow: 0 0 0 4px color-mix(in srgb, var(--day) 35%, transparent), 0 10px 28px color-mix(in srgb, var(--day) 30%, transparent); }
 
-    .slot { padding: 10px 14px; border-left: 1px solid var(--border); border-top: 3px solid transparent; min-width: 0; overflow-wrap: anywhere; }
-    .slot:nth-of-type(1) { border-left: 0; }
+    .day-label {
+        display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px;
+        margin: 0; padding: 14px 14px; background: var(--day); color: #fff; border-radius: 10px;
+    }
+    .day-label .abbr { font-size: 1.7rem; font-weight: 800; letter-spacing: .02em; line-height: 1; }
+    .day-label .full { font-size: .75rem; opacity: .9; font-weight: 500; white-space: nowrap; }
+    .day-label .today-tag {
+        display: none; margin-top: 8px; font-size: .65rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+        padding: 2px 8px; border-radius: 999px; background: #fff; color: var(--day);
+    }
+    .day.today .today-tag { display: inline-block; }
+
+    .slot { padding: 10px 10px; border-radius: 8px; background: var(--surface); border-top: 3px solid transparent; min-width: 0; overflow-wrap: break-word; hyphens: auto; }
     .slot time { display: block; font-family: var(--mono); font-size: .72rem; color: var(--text-3); margin-bottom: 2px; }
-    .slot b { font-size: .88rem; font-weight: 500; line-height: 1.45; display: block; }
+    .slot b { font-size: .85rem; font-weight: 500; line-height: 1.45; display: block; }
     .slot b a { color: var(--accent); }
     .slot b a:hover { text-decoration: underline; }
     .slot b ul { margin: 0; padding-left: 1.1em; }
     .slot.vazio b { color: var(--text-3); font-weight: 400; font-style: italic; }
-    .slot.manha { border-top-color: #eab308; background: color-mix(in srgb, #eab308 8%, transparent); }
+    .slot.manha { border-top-color: #eab308; background: color-mix(in srgb, #eab308 9%, var(--surface)); }
     .slot.tarde { border-top-color: var(--border); }
-    .slot.casa { border-top-color: #22c55e; background: color-mix(in srgb, #22c55e 9%, transparent); }
+    .slot.casa { border-top-color: #22c55e; background: color-mix(in srgb, #22c55e 10%, var(--surface)); }
     .lunch {
         display: flex; align-items: center; justify-content: center;
-        border-left: 1px solid var(--border);
         writing-mode: vertical-rl; transform: rotate(180deg);
         font-size: .65rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--pdf);
     }
 
     @media (max-width: 760px) {
         .day { grid-template-columns: 1fr; }
-        .slot { border-left: 0; border-top: 1px solid var(--border); border-left: 3px solid transparent; }
+        .day-label { flex-direction: row; justify-content: flex-start; align-items: baseline; gap: 10px; padding: 12px 16px; }
+        .day-label .abbr { font-size: 1.3rem; }
+        .day-label .today-tag { margin: 0 0 0 auto; }
+        .slot { border-top: 0; border-left: 3px solid transparent; }
         .slot.manha { border-left-color: #eab308; }
         .slot.casa { border-left-color: #22c55e; }
-        .lunch { writing-mode: horizontal-tb; transform: none; padding: 6px; border-left: 0; border-top: 1px solid var(--border); }
+        .lunch { writing-mode: horizontal-tb; transform: none; padding: 2px; }
     }
 
     .agenda-extra { margin-bottom: 80px; }
@@ -63,8 +83,10 @@
 {% endblock %}
 
 {% macro render_slot(d, slot, kind) %}
+        {% if slot in d %}
         {% set atividade = d[slot] %}
         <div class="slot {{ kind }}{{ ' vazio' if not atividade }}"><time>{{ slot }}</time><b>{% if not atividade %}livre{% elif atividade is string %}{{ atividade | md_inline | safe }}{% else %}<ul>{% for a in atividade %}<li>{{ a | md_inline | safe }}</li>{% endfor %}</ul>{% endif %}</b></div>
+        {% endif %}
 {% endmacro %}
 
 {% block content %}
@@ -80,13 +102,13 @@
 <div class="week">
     {% for d in agenda %}
     <section class="day" data-weekday="{{ loop.index % 7 }}" id="dia-{{ loop.index % 7 }}">
-        <h2>
-            {{ d.dia }}
-            {% if d.nota %}<span class="tag">{{ d.nota }}</span>{% endif %}
-            <span class="tag today-tag">Hoje</span>
+        <h2 class="day-label">
+            <span class="abbr">{{ d.dia[:3] | upper }}</span>
+            <span class="full">{{ d.dia }}{% if d.nota %} · {{ d.nota }}{% endif %}</span>
+            <span class="today-tag">Hoje</span>
         </h2>
         {% for slot in ['9h-10h', '10h-11h', '11h-12h'] %}{{ render_slot(d, slot, 'manha') }}{% endfor %}
-        <div class="lunch">Lunch</div>
+        {% if '14h-15h' in d or '15h-16h' in d %}<div class="lunch">Lunch</div>{% endif %}
         {% for slot in ['14h-15h', '15h-16h'] %}{{ render_slot(d, slot, 'tarde') }}{% endfor %}
         {% for slot in ['Home 1', 'Home 2'] %}{{ render_slot(d, slot, 'casa') }}{% endfor %}
     </section>
