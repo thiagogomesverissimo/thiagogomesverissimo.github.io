@@ -23,43 +23,63 @@
     .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
 
     /* Um dia abaixo do outro; colunas: 3 manhã | almoço | 2 tarde | 2 casa */
-    .week { display: flex; flex-direction: column; gap: 14px; margin-bottom: 64px; }
+    /* Um dia abaixo do outro; colunas: bloco do dia | 3 manhã | almoço | 2 tarde | 2 casa */
+    .week { display: flex; flex-direction: column; gap: 22px; margin-bottom: 64px; }
     .day {
+        --day: #6366f1;
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr)) 34px repeat(4, minmax(0, 1fr));
-        border: 1px solid var(--border); border-radius: var(--radius);
-        background: var(--surface); box-shadow: var(--shadow); overflow: hidden;
+        grid-template-columns: 108px repeat(3, minmax(0, 1fr)) 28px repeat(4, minmax(0, 1fr));
+        gap: 6px; padding: 6px;
+        border: 2px solid var(--day); border-radius: calc(var(--radius) + 4px);
+        background: color-mix(in srgb, var(--day) 14%, var(--bg));
+        box-shadow: var(--shadow);
     }
-    .day.today { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-    .day h2 { grid-column: 1 / -1; margin: 0; padding: 12px 16px; font-size: .95rem; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--border); }
-    .day .tag { font-size: .7rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
-    .day .today-tag { display: none; }
-    .day.today .today-tag { display: inline; }
+    .day:nth-child(1) { --day: #4f46e5; }  /* segunda */
+    .day:nth-child(2) { --day: #0284c7; }  /* terça */
+    .day:nth-child(3) { --day: #0d9488; }  /* quarta */
+    .day:nth-child(4) { --day: #7c3aed; }  /* quinta */
+    .day:nth-child(5) { --day: #db2777; }  /* sexta */
+    .day:nth-child(6) { --day: #ea580c; }  /* sábado */
+    .day:nth-child(7) { --day: #b45309; }  /* domingo */
+    .day.today { box-shadow: 0 0 0 4px color-mix(in srgb, var(--day) 35%, transparent), 0 10px 28px color-mix(in srgb, var(--day) 30%, transparent); }
 
-    .slot { padding: 10px 14px; border-left: 1px solid var(--border); border-top: 3px solid transparent; min-width: 0; overflow-wrap: anywhere; }
-    .slot:nth-of-type(1) { border-left: 0; }
+    .day-label {
+        display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px;
+        margin: 0; padding: 14px 14px; background: var(--day); color: #fff; border-radius: 10px;
+    }
+    .day-label .abbr { font-size: 1.7rem; font-weight: 800; letter-spacing: .02em; line-height: 1; }
+    .day-label .full { font-size: .75rem; opacity: .9; font-weight: 500; white-space: nowrap; }
+    .day-label .today-tag {
+        display: none; margin-top: 8px; font-size: .65rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+        padding: 2px 8px; border-radius: 999px; background: #fff; color: var(--day);
+    }
+    .day.today .today-tag { display: inline-block; }
+
+    .slot { padding: 10px 10px; border-radius: 8px; background: var(--surface); border-top: 3px solid transparent; min-width: 0; overflow-wrap: break-word; hyphens: auto; }
     .slot time { display: block; font-family: var(--mono); font-size: .72rem; color: var(--text-3); margin-bottom: 2px; }
-    .slot b { font-size: .88rem; font-weight: 500; line-height: 1.45; display: block; }
+    .slot b { font-size: .85rem; font-weight: 500; line-height: 1.45; display: block; }
     .slot b a { color: var(--accent); }
     .slot b a:hover { text-decoration: underline; }
     .slot b ul { margin: 0; padding-left: 1.1em; }
     .slot.vazio b { color: var(--text-3); font-weight: 400; font-style: italic; }
-    .slot.manha { border-top-color: #eab308; background: color-mix(in srgb, #eab308 8%, transparent); }
+    .slot.manha { border-top-color: #eab308; background: color-mix(in srgb, #eab308 9%, var(--surface)); }
     .slot.tarde { border-top-color: var(--border); }
-    .slot.casa { border-top-color: #22c55e; background: color-mix(in srgb, #22c55e 9%, transparent); }
+    .slot.casa { border-top-color: #22c55e; background: color-mix(in srgb, #22c55e 10%, var(--surface)); }
     .lunch {
         display: flex; align-items: center; justify-content: center;
-        border-left: 1px solid var(--border);
         writing-mode: vertical-rl; transform: rotate(180deg);
         font-size: .65rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--pdf);
     }
 
     @media (max-width: 760px) {
         .day { grid-template-columns: 1fr; }
-        .slot { border-left: 0; border-top: 1px solid var(--border); border-left: 3px solid transparent; }
+        .day-label { flex-direction: row; justify-content: flex-start; align-items: baseline; gap: 10px; padding: 12px 16px; }
+        .day-label .abbr { font-size: 1.3rem; }
+        .day-label .today-tag { margin: 0 0 0 auto; }
+        .slot { border-top: 0; border-left: 3px solid transparent; }
         .slot.manha { border-left-color: #eab308; }
         .slot.casa { border-left-color: #22c55e; }
-        .lunch { writing-mode: horizontal-tb; transform: none; padding: 6px; border-left: 0; border-top: 1px solid var(--border); }
+        .lunch { writing-mode: horizontal-tb; transform: none; padding: 2px; }
     }
 
     .agenda-extra { margin-bottom: 80px; }
@@ -111,233 +131,307 @@
 <div class="week">
     
     <section class="day" data-weekday="1" id="dia-1">
-        <h2>
-            Segunda-feira
-            
-            <span class="tag today-tag">Hoje</span>
+        <h2 class="day-label">
+            <span class="abbr">SEG</span>
+            <span class="full">Segunda-feira</span>
+            <span class="today-tag">Hoje</span>
         </h2>
         
         
+        
         <div class="slot manha"><time>9h-10h</time><b>Livro Moodle</b></div>
+        
 
+        
         
         <div class="slot manha"><time>10h-11h</time><b><a href="https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/video_galleries/video-lectures/">MIT 18.06 LA</a></b></div>
+        
 
         
+        
         <div class="slot manha"><time>11h-12h</time><b>Math CS: <a href="https://ocw.mit.edu/courses/6-1200j-mathematics-for-computer-science-spring-2024/">2024</a>, <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/">2010</a></b></div>
+        
 
         <div class="lunch">Lunch</div>
         
         
+        
         <div class="slot tarde"><time>14h-15h</time><b>Pós</b></div>
+        
 
         
+        
         <div class="slot tarde"><time>15h-16h</time><b>Pós</b></div>
+        
 
+        
         
         
         <div class="slot casa"><time>Home 1</time><b>Discrete Math - Kenneth</b></div>
+        
 
         
+        
         <div class="slot casa"><time>Home 2</time><b>Introduction CS - Guttag</b></div>
+        
 
     </section>
     
     <section class="day" data-weekday="2" id="dia-2">
-        <h2>
-            Terça-feira
-            
-            <span class="tag today-tag">Hoje</span>
+        <h2 class="day-label">
+            <span class="abbr">TER</span>
+            <span class="full">Terça-feira</span>
+            <span class="today-tag">Hoje</span>
         </h2>
         
         
+        
         <div class="slot manha"><time>9h-10h</time><b><ul><li><a href="https://www.coursera.org/specializations/ielts-preparation">Coursera Ielts</a></li><li>Livro Ielts</li></ul></b></div>
+        
 
+        
         
         <div class="slot manha"><time>10h-11h</time><b>Preply</b></div>
+        
 
         
+        
         <div class="slot manha"><time>11h-12h</time><b>Grupo Moodle</b></div>
+        
 
         <div class="lunch">Lunch</div>
         
         
+        
         <div class="slot tarde"><time>14h-15h</time><b>Pós</b></div>
+        
 
         
+        
         <div class="slot tarde"><time>15h-16h</time><b>Pós</b></div>
+        
 
+        
         
         
         <div class="slot casa"><time>Home 1</time><b>Theory of CS - Sipser</b></div>
+        
 
         
+        
         <div class="slot casa"><time>Home 2</time><b>Quantum CS - Wong</b></div>
+        
 
     </section>
     
     <section class="day" data-weekday="3" id="dia-3">
-        <h2>
-            Quarta-feira
-            
-            <span class="tag today-tag">Hoje</span>
+        <h2 class="day-label">
+            <span class="abbr">QUA</span>
+            <span class="full">Quarta-feira</span>
+            <span class="today-tag">Hoje</span>
         </h2>
         
         
+        
         <div class="slot manha"><time>9h-10h</time><b>Planejamento TI</b></div>
+        
 
+        
         
         <div class="slot manha"><time>10h-11h</time><b>Planejamento TI</b></div>
+        
 
         
+        
         <div class="slot manha"><time>11h-12h</time><b>Planejamento TI</b></div>
+        
 
         <div class="lunch">Lunch</div>
         
         
+        
         <div class="slot tarde"><time>14h-15h</time><b>Pós</b></div>
+        
 
         
+        
         <div class="slot tarde"><time>15h-16h</time><b>Pós</b></div>
+        
 
+        
         
         
         <div class="slot casa"><time>Home 1</time><b>Statistics - Prem Mann</b></div>
+        
 
         
+        
         <div class="slot casa"><time>Home 2</time><b>Probabilidade - Dimitri</b></div>
+        
 
     </section>
     
     <section class="day" data-weekday="4" id="dia-4">
-        <h2>
-            Quinta-feira
-            
-            <span class="tag today-tag">Hoje</span>
+        <h2 class="day-label">
+            <span class="abbr">QUI</span>
+            <span class="full">Quinta-feira</span>
+            <span class="today-tag">Hoje</span>
         </h2>
         
         
+        
         <div class="slot manha"><time>9h-10h</time><b><a href="https://ocw.mit.edu/courses/18-404j-theory-of-computation-fall-2020/">18.404J - Automata</a></b></div>
+        
 
+        
         
         <div class="slot manha"><time>10h-11h</time><b><a href="https://www.coursera.org/specializations/statistics-with-python">statistics with python</a></b></div>
+        
 
         
+        
         <div class="slot manha"><time>11h-12h</time><b><a href="https://ocw.mit.edu/courses/6-041-probabilistic-systems-analysis-and-applied-probability-fall-2010/">6.041 - Probabilidade</a></b></div>
+        
 
         <div class="lunch">Lunch</div>
         
         
+        
         <div class="slot tarde"><time>14h-15h</time><b>Pós</b></div>
+        
 
         
+        
         <div class="slot tarde"><time>15h-16h</time><b>Pós</b></div>
+        
 
+        
         
         
         <div class="slot casa"><time>Home 1</time><b>Cálculo - Simon</b></div>
+        
 
         
+        
         <div class="slot casa"><time>Home 2</time><b>Algorithms - Cormen</b></div>
+        
 
     </section>
     
     <section class="day" data-weekday="5" id="dia-5">
-        <h2>
-            Sexta-feira
-            
-            <span class="tag today-tag">Hoje</span>
+        <h2 class="day-label">
+            <span class="abbr">SEX</span>
+            <span class="full">Sexta-feira</span>
+            <span class="today-tag">Hoje</span>
         </h2>
         
         
+        
         <div class="slot manha"><time>9h-10h</time><b><a href="https://ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/">Cálculo 1</a> (<a href="https://www.youtube.com/playlist?list=PL21BCE50ABFF029F1">Recitation 1</a>)</b></div>
+        
 
+        
         
         <div class="slot manha"><time>10h-11h</time><b>Algorithms: <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011">2011</a>, <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020">2020</a></b></div>
+        
 
         
+        
         <div class="slot manha"><time>11h-12h</time><b>MIT Computer Science: <a href="https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/">2022</a>, <a href="https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016">2016-1</a>, <a href="https://ocw.mit.edu/courses/6-0002-introduction-to-computational-thinking-and-data-science-fall-2016">2016-2</a>, <a href="https://www.youtube.com/playlist?list=PLB2BE3D6CA77BB8F7">2011</a>, <a href="https://www.youtube.com/playlist?list=PL4C4720A6F225E074">2008</a></b></div>
+        
 
         <div class="lunch">Lunch</div>
         
         
+        
         <div class="slot tarde"><time>14h-15h</time><b>IME</b></div>
+        
 
         
+        
         <div class="slot tarde"><time>15h-16h</time><b>IME</b></div>
+        
 
+        
         
         
         <div class="slot casa"><time>Home 1</time><b>Algebra Linear - Gilbert</b></div>
+        
 
         
+        
         <div class="slot casa"><time>Home 2</time><b>Math for CS - Lehman</b></div>
+        
 
     </section>
     
     <section class="day" data-weekday="6" id="dia-6">
-        <h2>
-            Sábado
-            
-            <span class="tag today-tag">Hoje</span>
+        <h2 class="day-label">
+            <span class="abbr">SÁB</span>
+            <span class="full">Sábado</span>
+            <span class="today-tag">Hoje</span>
         </h2>
         
         
-        <div class="slot manha"><time>9h-10h</time><b>Caligrafia</b></div>
-
         
-        <div class="slot manha"><time>10h-11h</time><b>Caligrafia</b></div>
-
+        <div class="slot manha"><time>9h-10h</time><b>Física</b></div>
         
-        <div class="slot manha"><time>11h-12h</time><b>Caligrafia</b></div>
-
-        <div class="lunch">Lunch</div>
-        
-        
-        <div class="slot tarde"><time>14h-15h</time><b>Ensino Médio</b></div>
-
-        
-        <div class="slot tarde"><time>15h-16h</time><b>Ensino Médio</b></div>
 
         
         
-        <div class="slot casa vazio"><time>Home 1</time><b>livre</b></div>
+        <div class="slot manha"><time>10h-11h</time><b>Matemática</b></div>
+        
 
         
-        <div class="slot casa vazio"><time>Home 2</time><b>livre</b></div>
+        
+        <div class="slot manha"><time>11h-12h</time><b>História</b></div>
+        
+
+        
+        
+        
+
+        
+
+        
+        
+
+        
 
     </section>
     
     <section class="day" data-weekday="0" id="dia-0">
-        <h2>
-            Domingo
-            
-            <span class="tag today-tag">Hoje</span>
+        <h2 class="day-label">
+            <span class="abbr">DOM</span>
+            <span class="full">Domingo</span>
+            <span class="today-tag">Hoje</span>
         </h2>
         
         
-        <div class="slot manha"><time>9h-10h</time><b>Caligrafia</b></div>
-
         
-        <div class="slot manha"><time>10h-11h</time><b>Caligrafia</b></div>
-
+        <div class="slot manha"><time>9h-10h</time><b>Biologia</b></div>
         
-        <div class="slot manha"><time>11h-12h</time><b>Caligrafia</b></div>
-
-        <div class="lunch">Lunch</div>
-        
-        
-        <div class="slot tarde"><time>14h-15h</time><b>Ensino Médio</b></div>
-
-        
-        <div class="slot tarde"><time>15h-16h</time><b>Ensino Médio</b></div>
 
         
         
-        <div class="slot casa vazio"><time>Home 1</time><b>livre</b></div>
+        <div class="slot manha"><time>10h-11h</time><b>Química</b></div>
+        
 
         
-        <div class="slot casa vazio"><time>Home 2</time><b>livre</b></div>
+        
+        <div class="slot manha"><time>11h-12h</time><b>História do Brasil</b></div>
+        
+
+        
+        
+        
+
+        
+
+        
+        
+
+        
 
     </section>
     
